@@ -1,18 +1,9 @@
--- ============================================================
--- E-COMMERCE SQL ANALYTICS PROJECT
--- Dataset: Olist Brazilian E-Commerce Public Dataset (Kaggle)
--- Tool: MySQL
--- ============================================================
+-- E-COMMERCE SALES AND CUSTOMER ANALYSIS
+-- DATASET: Olist Brazilian E-Commerce Public Dataset
 
-
--- ============================================================
--- SECTION 1: DATABASE & SCHEMA SETUP
--- ============================================================
-
-CREATE DATABASE ecommerce_analysis;
+CREATE DATABASE IF NOT EXISTS ecommerce_analysis;
 USE ecommerce_analysis;
 
--- Customers table: one row per customer order profile
 CREATE TABLE customers (
     customer_id VARCHAR(50) PRIMARY KEY,
     customer_unique_id VARCHAR(50),
@@ -21,7 +12,6 @@ CREATE TABLE customers (
     customer_state VARCHAR(5)
 );
 
--- Sellers table: one row per seller
 CREATE TABLE sellers (
     seller_id VARCHAR(50) PRIMARY KEY,
     seller_zip_code_prefix VARCHAR(10),
@@ -29,7 +19,6 @@ CREATE TABLE sellers (
     seller_state VARCHAR(5)
 );
 
--- Products table: product catalog with category and dimensions
 CREATE TABLE products (
     product_id VARCHAR(50) PRIMARY KEY,
     product_category_name VARCHAR(100),
@@ -42,13 +31,11 @@ CREATE TABLE products (
     product_width_cm INT
 );
 
--- Translates Portuguese product category names to English
 CREATE TABLE category_translation (
     product_category_name VARCHAR(100) PRIMARY KEY,
     product_category_name_english VARCHAR(100)
 );
 
--- Orders table: one row per order, with status and timestamps
 CREATE TABLE orders (
     order_id VARCHAR(50) PRIMARY KEY,
     customer_id VARCHAR(50),
@@ -58,10 +45,11 @@ CREATE TABLE orders (
     order_delivered_carrier_date DATETIME,
     order_delivered_customer_date DATETIME,
     order_estimated_delivery_date DATETIME,
-    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+
+    FOREIGN KEY (customer_id)
+    REFERENCES customers(customer_id)
 );
 
--- Order items: one row per product within an order (an order can have many items)
 CREATE TABLE order_items (
     order_id VARCHAR(50),
     order_item_id INT,
@@ -70,24 +58,32 @@ CREATE TABLE order_items (
     shipping_limit_date DATETIME,
     price DECIMAL(10,2),
     freight_value DECIMAL(10,2),
+
     PRIMARY KEY (order_id, order_item_id),
-    FOREIGN KEY (order_id) REFERENCES orders(order_id),
-    FOREIGN KEY (product_id) REFERENCES products(product_id),
-    FOREIGN KEY (seller_id) REFERENCES sellers(seller_id)
+
+    FOREIGN KEY (order_id)
+    REFERENCES orders(order_id),
+
+    FOREIGN KEY (product_id)
+    REFERENCES products(product_id),
+
+    FOREIGN KEY (seller_id)
+    REFERENCES sellers(seller_id)
 );
 
--- Order payments: one row per payment installment on an order
 CREATE TABLE order_payments (
     order_id VARCHAR(50),
     payment_sequential INT,
     payment_type VARCHAR(30),
     payment_installments INT,
     payment_value DECIMAL(10,2),
+
     PRIMARY KEY (order_id, payment_sequential),
-    FOREIGN KEY (order_id) REFERENCES orders(order_id)
+
+    FOREIGN KEY (order_id)
+    REFERENCES orders(order_id)
 );
 
--- Order reviews: customer review score and comments per order
 CREATE TABLE order_reviews (
     review_id VARCHAR(50),
     order_id VARCHAR(50),
@@ -96,204 +92,251 @@ CREATE TABLE order_reviews (
     review_comment_message TEXT,
     review_creation_date DATETIME,
     review_answer_timestamp DATETIME,
+
     PRIMARY KEY (review_id, order_id),
-    FOREIGN KEY (order_id) REFERENCES orders(order_id)
+
+    FOREIGN KEY (order_id)
+    REFERENCES orders(order_id)
 );
 
-
--- ============================================================
--- SECTION 2: DATA LOADING
--- Loads each CSV from the Olist dataset into its matching table.
--- Load order respects foreign key dependencies (parent tables first).
--- ============================================================
-
-LOAD DATA LOCAL INFILE 'olist_customers_dataset.csv'
+-- DATA LOADING
+LOAD DATA LOCAL INFILE 'C:/Olist/olist_customers_dataset.csv'
 INTO TABLE customers
-FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n'
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
 IGNORE 1 ROWS;
 
-LOAD DATA LOCAL INFILE 'olist_sellers_dataset.csv'
+LOAD DATA LOCAL INFILE 'C:/Olist/olist_sellers_dataset.csv'
 INTO TABLE sellers
-FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n'
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
 IGNORE 1 ROWS;
 
-LOAD DATA LOCAL INFILE 'olist_products_dataset.csv'
+LOAD DATA LOCAL INFILE 'C:/Olist/olist_products_dataset.csv'
 INTO TABLE products
-FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n'
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
 IGNORE 1 ROWS;
 
-LOAD DATA LOCAL INFILE 'product_category_name_translation.csv'
+LOAD DATA LOCAL INFILE 'C:/Olist/product_category_name_translation.csv'
 INTO TABLE category_translation
-FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n'
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
 IGNORE 1 ROWS;
 
-LOAD DATA LOCAL INFILE 'olist_orders_dataset.csv'
+LOAD DATA LOCAL INFILE 'C:/Olist/olist_orders_dataset.csv'
 INTO TABLE orders
-FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n'
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
 IGNORE 1 ROWS;
 
-LOAD DATA LOCAL INFILE 'olist_order_items_dataset.csv'
+
+LOAD DATA LOCAL INFILE 'C:/Olist/olist_order_items_dataset.csv'
 INTO TABLE order_items
-FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n'
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
 IGNORE 1 ROWS;
 
-LOAD DATA LOCAL INFILE 'olist_order_payments_dataset.csv'
+
+LOAD DATA LOCAL INFILE 'C:/Olist/olist_order_payments_dataset.csv'
 INTO TABLE order_payments
-FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n'
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
 IGNORE 1 ROWS;
 
-LOAD DATA LOCAL INFILE 'olist_order_reviews_dataset.csv'
+LOAD DATA LOCAL INFILE 'C:/Olist/olist_order_reviews_dataset.csv'
 INTO TABLE order_reviews
-FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n'
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
 IGNORE 1 ROWS;
 
--- Sanity check: confirm row counts loaded correctly into every table
-SELECT 'customers', COUNT(*) FROM customers
+-- DATA VERIFICATION
+SELECT 'Customers' AS table_name, COUNT(*) AS total_records
+FROM customers
 UNION ALL
-SELECT 'sellers', COUNT(*) FROM sellers
+SELECT 'Sellers', COUNT(*) FROM sellers
 UNION ALL
-SELECT 'products', COUNT(*) FROM products
+SELECT 'Products', COUNT(*) FROM products
 UNION ALL
-SELECT 'category_translation', COUNT(*) FROM category_translation
+SELECT 'Category Translation', COUNT(*) FROM category_translation
 UNION ALL
-SELECT 'orders', COUNT(*) FROM orders
+SELECT 'Orders', COUNT(*) FROM orders
 UNION ALL
-SELECT 'order_items', COUNT(*) FROM order_items
+SELECT 'Order Items', COUNT(*) FROM order_items
 UNION ALL
-SELECT 'order_payments', COUNT(*) FROM order_payments
+SELECT 'Order Payments', COUNT(*) FROM order_payments
 UNION ALL
-SELECT 'order_reviews', COUNT(*) FROM order_reviews;
+SELECT 'Order Reviews', COUNT(*) FROM order_reviews;
 
 
--- ============================================================
--- SECTION 3: BUSINESS ANALYSIS QUERIES
--- ============================================================
 
--- ------------------------------------------------------------
--- Query 1: Overall Revenue Summary
--- Total delivered orders, total revenue, and average item price.
--- ------------------------------------------------------------
-SELECT 
+SELECT
     COUNT(DISTINCT o.order_id) AS total_orders,
     ROUND(SUM(oi.price + oi.freight_value), 2) AS total_revenue,
-    ROUND(AVG(oi.price), 2) AS avg_item_price
+    ROUND(AVG(oi.price), 2) AS average_item_price
 FROM orders o
-JOIN order_items oi ON o.order_id = oi.order_id
+JOIN order_items oi
+ON o.order_id = oi.order_id
 WHERE o.order_status = 'delivered';
 
-
--- ------------------------------------------------------------
--- Query 2: Monthly Revenue Trend
--- Groups delivered orders by month to show revenue over time.
--- ------------------------------------------------------------
-SELECT 
+-- Calculate revenue generated in each month.
+SELECT
     DATE_FORMAT(o.order_purchase_timestamp, '%Y-%m') AS month,
-    COUNT(DISTINCT o.order_id) AS orders,
-    ROUND(SUM(oi.price + oi.freight_value), 2) AS revenue
+    COUNT(DISTINCT o.order_id) AS total_orders,
+    ROUND(SUM(oi.price + oi.freight_value), 2) AS monthly_revenue
 FROM orders o
-JOIN order_items oi ON o.order_id = oi.order_id
+JOIN order_items oi
+ON o.order_id = oi.order_id
 WHERE o.order_status = 'delivered'
-GROUP BY month
+GROUP BY DATE_FORMAT(o.order_purchase_timestamp, '%Y-%m')
 ORDER BY month;
 
-
--- ------------------------------------------------------------
--- Query 3: Month-over-Month Revenue Growth (Window Function)
--- Uses LAG() to compare each month's revenue to the previous month
--- and calculate percentage growth, without a self-join.
--- ------------------------------------------------------------
-SELECT 
-    month,
-    orders,
-    revenue,
-    LAG(revenue) OVER (ORDER BY month) AS prev_month_revenue,
-    ROUND(
-        (revenue - LAG(revenue) OVER (ORDER BY month)) 
-        / LAG(revenue) OVER (ORDER BY month) * 100, 
-    2) AS revenue_growth_pct
-FROM (
-    SELECT 
-        DATE_FORMAT(o.order_purchase_timestamp, '%Y-%m') AS month,
-        COUNT(DISTINCT o.order_id) AS orders,
-        ROUND(SUM(oi.price + oi.freight_value), 2) AS revenue
-    FROM orders o
-    JOIN order_items oi ON o.order_id = oi.order_id
-    WHERE o.order_status = 'delivered'
-    GROUP BY month
-) AS monthly_data
-ORDER BY month;
-
-
--- ------------------------------------------------------------
--- Query 4: Top 10 Product Categories by Revenue (Window Function)
--- Uses RANK() to rank categories by total revenue generated.
--- ------------------------------------------------------------
-SELECT 
+-- Find categories generating the highest revenue.
+SELECT
     p.product_category_name,
     ct.product_category_name_english,
-    ROUND(SUM(oi.price), 2) AS total_revenue,
-    RANK() OVER (ORDER BY SUM(oi.price) DESC) AS revenue_rank
+    ROUND(SUM(oi.price), 2) AS total_revenue
 FROM order_items oi
-JOIN products p ON oi.product_id = p.product_id
-LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name
-GROUP BY p.product_category_name, ct.product_category_name_english
-ORDER BY revenue_rank
-LIMIT 10;
-
-
--- ------------------------------------------------------------
--- Query 5: Revenue by Customer State
--- Identifies which Brazilian states generate the most revenue.
--- ------------------------------------------------------------
-SELECT 
-    c.customer_state,
-    COUNT(DISTINCT o.order_id) AS total_orders,
-    ROUND(SUM(oi.price + oi.freight_value), 2) AS total_revenue
-FROM orders o
-JOIN customers c ON o.customer_id = c.customer_id
-JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p
+ON oi.product_id = p.product_id
+LEFT JOIN category_translation ct
+ON p.product_category_name = ct.product_category_name
+JOIN orders o
+ON oi.order_id = o.order_id
 WHERE o.order_status = 'delivered'
-GROUP BY c.customer_state
+GROUP BY
+    p.product_category_name,
+    ct.product_category_name_english
 ORDER BY total_revenue DESC
 LIMIT 10;
 
-
--- ------------------------------------------------------------
--- Query 6: Repeat Customer Rate
--- Note: customer_unique_id identifies the actual person,
--- while customer_id is unique per order in this dataset.
--- ------------------------------------------------------------
-SELECT 
-    COUNT(DISTINCT customer_unique_id) AS total_customers,
-    SUM(CASE WHEN order_count > 1 THEN 1 ELSE 0 END) AS repeat_customers,
-    ROUND(
-        SUM(CASE WHEN order_count > 1 THEN 1 ELSE 0 END) 
-        / COUNT(DISTINCT customer_unique_id) * 100, 
-    2) AS repeat_customer_pct
-FROM (
-    SELECT 
-        c.customer_unique_id,
-        COUNT(DISTINCT o.order_id) AS order_count
-    FROM orders o
-    JOIN customers c ON o.customer_id = c.customer_id
-    WHERE o.order_status = 'delivered'
-    GROUP BY c.customer_unique_id
-) AS customer_orders;
-
-
--- ------------------------------------------------------------
--- Query 7: Delivery Performance vs. Customer Satisfaction
--- Compares average review scores between late and on-time deliveries.
--- ------------------------------------------------------------
-SELECT 
-    CASE 
-        WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 'Late'
-        ELSE 'On Time'
-    END AS delivery_status,
+-- Find which customer states generate the highest revenue.
+SELECT
+    c.customer_state,
     COUNT(DISTINCT o.order_id) AS total_orders,
-    ROUND(AVG(r.review_score), 2) AS avg_review_score
-FROM orders o
-JOIN order_reviews r ON o.order_id = r.order_id
+    ROUND(SUM(oi.price + oi.freight_value), 2) AS total_revenue
+FROM customers c
+JOIN orders o
+ON c.customer_id = o.customer_id
+JOIN order_items oi
+ON o.order_id = oi.order_id
 WHERE o.order_status = 'delivered'
-    AND o.order_delivered_customer_date IS NOT NULL
+GROUP BY c.customer_state
+ORDER BY total_revenue DESC;
+
+-- Find the most commonly used payment methods.
+SELECT
+    payment_type,
+    COUNT(*) AS total_payments,
+    ROUND(SUM(payment_value), 2) AS total_payment_amount
+FROM order_payments
+GROUP BY payment_type
+ORDER BY total_payment_amount DESC;
+
+-- Find customers who placed more than one delivered order.
+SELECT
+    c.customer_unique_id,
+    COUNT(DISTINCT o.order_id) AS total_orders
+FROM customers c
+JOIN orders o
+ON c.customer_id = o.customer_id
+WHERE o.order_status = 'delivered'
+GROUP BY c.customer_unique_id
+HAVING COUNT(DISTINCT o.order_id) > 1
+ORDER BY total_orders DESC;
+
+-- Compare late and on-time deliveries with review scores.
+SELECT
+    CASE
+        WHEN o.order_delivered_customer_date >
+             o.order_estimated_delivery_date
+        THEN 'Late Delivery'
+        ELSE 'On-Time Delivery'
+    END AS delivery_status,
+
+    COUNT(DISTINCT o.order_id) AS total_orders,
+    ROUND(AVG(r.review_score), 2) AS average_review_score
+
+FROM orders o
+JOIN order_reviews r
+ON o.order_id = r.order_id
+
+WHERE o.order_status = 'delivered'
+AND o.order_delivered_customer_date IS NOT NULL
+
 GROUP BY delivery_status;
+
+-- Find the number of orders in each status.
+SELECT
+    order_status,
+    COUNT(*) AS total_orders
+FROM orders
+GROUP BY order_status
+ORDER BY total_orders DESC;
+
+-- Use LEFT JOIN to find products without order records.
+SELECT
+    p.product_id,
+    p.product_category_name
+FROM products p
+LEFT JOIN order_items oi
+ON p.product_id = oi.product_id
+WHERE oi.product_id IS NULL;
+
+-- Find sellers generating the highest sales revenue.
+SELECT
+    s.seller_id,
+    s.seller_city,
+    s.seller_state,
+    COUNT(DISTINCT oi.order_id) AS total_orders,
+    ROUND(SUM(oi.price), 2) AS total_sales
+FROM sellers s
+JOIN order_items oi
+ON s.seller_id = oi.seller_id
+JOIN orders o
+ON oi.order_id = o.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY
+    s.seller_id,
+    s.seller_city,
+    s.seller_state
+ORDER BY total_sales DESC
+LIMIT 10;
+
+-- Find orders with item and freight value above 1000.
+SELECT
+    o.order_id,
+    ROUND(SUM(oi.price + oi.freight_value), 2) AS order_value
+FROM orders o
+JOIN order_items oi
+ON o.order_id = oi.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY o.order_id
+HAVING SUM(oi.price + oi.freight_value) > 1000
+ORDER BY order_value DESC;
+
+-- Find the number of reviews for each rating.
+SELECT
+    review_score,
+    COUNT(*) AS total_reviews
+FROM order_reviews
+GROUP BY review_score
+ORDER BY review_score DESC;
+
+
+
+-- View all database tables
+
+SHOW TABLES;
+SELECT * FROM customers LIMIT 10;
+SELECT * FROM orders LIMIT 10;
+SELECT * FROM order_items LIMIT 10;
+
